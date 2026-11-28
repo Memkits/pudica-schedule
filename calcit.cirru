@@ -604,7 +604,7 @@
           :schema $ quote $ Fn browser/EventHost (-> Unit) (:features :js-ffi :state)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ reel/refresh updater @*reel schema/store
@@ -748,7 +748,7 @@
                   , data
               decode-map-as normalized schema/Store
           :examples $ []
-          :schema $ quote $ Fn String (-> schema/Store)
+          :schema $ quote $ Fn String (-> schema/Store) (:open :decode)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.storage
           :require $ app.schema :as schema
@@ -968,14 +968,24 @@
             :code $ quote $ let
                 states $ {} (:keep |value) (:panel nil)
                 store $ assoc schema/store :states states
-                paths $ decode-map-as
-                  [] ([]) ([] :panel) ([] :panel 7)
-                  List $ List respo.schema/CoordKey
-              map paths $ fn (path)
-                hint-fn $ Fn (List respo.schema/CoordKey) (-> Unit)
-                assert=
-                  assoc-in states (conj path :data) |draft
-                  :states $ updater store (schema/Op :states path |draft) |test 0
+              assert=
+                {} (:keep |value) (:panel nil) (:data |draft)
+                :states $ updater store
+                  schema/Op :states ([]) |draft
+                  , |test 0
+              assert=
+                {} (:keep |value)
+                  :panel $ {} $ :data |draft
+                :states $ updater store
+                  schema/Op :states ([] :panel) |draft
+                  , |test 0
+              assert=
+                {} (:keep |value)
+                  :panel $ {} $ 7
+                    {} $ :data |draft
+                :states $ updater store
+                  schema/Op :states ([] :panel 7) |draft
+                  , |test 0
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.updater
           :require (app.schema :as schema) (respo.cursor :as cursor)

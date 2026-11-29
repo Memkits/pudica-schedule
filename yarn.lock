@@ -12,15 +12,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@calcit/procs@npm:0.49.0":
-  version: 0.49.0
-  resolution: "@calcit/procs@npm:0.49.0"
+"@calcit/procs@npm:0.52.0":
+  version: 0.52.0
+  resolution: "@calcit/procs@npm:0.52.0"
   dependencies:
     "@calcit/finger-vec": "npm:0.1.1"
     "@calcit/ternary-tree": "npm:0.0.26"
     "@cirru/parser.ts": "npm:0.0.10"
     "@cirru/writer.ts": "npm:^0.1.9"
-  checksum: 10c0/0369ace42de9589514cfd59b076c4b16973568487ce5ddecd6f7cc60eaf0f887d50660e149e1869315631384958a267ec57d64c5b8f32d4e088fd1b2e9f9ac31
+  checksum: 10c0/1c260be2050a2b22e587622dbd3d158771d76ef8d5c5b5bdd5f15c248f83cf7fee68ea37549da757034bb0437e3e9ee3b7d39fbffdca0c5e86c6753e0d72bced
   languageName: node
   linkType: hard
 
@@ -579,7 +579,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "pudica-schedule@workspace:."
   dependencies:
-    "@calcit/procs": "npm:0.49.0"
+    "@calcit/procs": "npm:0.52.0"
     bottom-tip: "npm:^0.1.5"
     shortid: "npm:^2.2.17"
     vite: "npm:8.3.3"

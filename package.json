@@ -1,6 +1,6 @@
 {
   "name": "pudica-schedule",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "packageManager": "yarn@4.18.0",
   "scripts": {
     "compile": "calcit calcit.cirru",
@@ -21,7 +21,7 @@
     "vite": "8.3.3"
   },
   "dependencies": {
-    "@calcit/procs": "0.58.2",
+    "@calcit/procs": "0.60.1",
     "shortid": "^2.2.17"
   }
 }

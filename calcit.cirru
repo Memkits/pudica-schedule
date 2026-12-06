@@ -131,7 +131,7 @@
             let
                 host $ js-cast element 'app.comp.task/AnimatedElementHost
               .animate host
-                js-array
+                calcit.js/js-array
                   js-object (:opacity 0) (:transform "|translateX(8px)")
                   js-object $ :transform "|translateX(0px)"
                 js-object (:duration 300) (:easing |ease)
@@ -165,15 +165,15 @@
               let
                   host $ js-cast layer 'app.comp.task/AnimatedElementHost
                   animation $ .animate host
-                    js-array
+                    calcit.js/js-array
                       js-object (:opacity 1) (:transform "|translateX(0px)")
                       js-object (:opacity 0) (:transform "|translateX(8px)")
                     js-object (:duration 300) (:easing |ease) (:fill |forwards)
                   cleanup $ fn (_event)
                     hint-fn $ Fn JsObject $ -> Unit
                     browser/element-remove! layer
-                set! (.-onfinish animation) cleanup
-                set! (.-oncancel animation) cleanup
+                calcit.js/set! (.-onfinish animation) cleanup
+                calcit.js/set! (.-oncancel animation) cleanup
             , &unit
           :examples $ []
           :schema $ quote $ Fn respo.dom/DomElement (-> Unit) (:features :js-ffi)
@@ -556,7 +556,7 @@
           :schema $ quote $ Fn reel/Control (-> Unit) (:features :io :state)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
             add-watch! *reel :changes $ fn (r p) (render-app!)
@@ -1034,7 +1034,7 @@
                     raw-context $ canvas .get-context |2d
                   if (js-nullish? raw-context) 0 $ let
                       ctx $ js-cast raw-context 'app.util.dom/CanvasContextHost
-                    set! (.-font ctx) (str font-size "|px " font-family)
+                    calcit.js/set! (.-font ctx) (str font-size "|px " font-family)
                     .-width $ ctx .measure-text text
           :examples $ []
           :schema $ quote $ Fn String String Number (-> Number) (:features :js-ffi :state)

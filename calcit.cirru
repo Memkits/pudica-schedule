@@ -24,7 +24,12 @@
                   a $ {} (:inner-text |Ease)
                     :class-name $ str-spaced css/link css/font-fancy
                     :on-click $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn schema/Op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       d! $ schema/Op :task/relax
+                      , &unit
                   space-x 8
                   a $ {} (:inner-text |Review)
                     :class-name $ str-spaced css/link css/font-fancy
@@ -223,23 +228,39 @@
                   :on $ {}
                     :dragstart $ fn (e d!)
                       hint-fn $ Fn respo.schema/RespoEvent
-                        Fn schema/Op $ -> Unit
+                        Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
+                        :features :io :state
                       begin-drag! e $ :id task
                       d! $ schema/Op :mark/dragging $ :id task
                       , &unit
                     :dragend $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn schema/Op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       d! $ schema/Op :mark/dragging |
                       d! $ schema/Op :mark/dropping |
+                      , &unit
                     :dragenter $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn schema/Op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       d! $ schema/Op :mark/dropping $ :id task
+                      , &unit
                     :dragover $ fn (e d!)
                       hint-fn $ Fn respo.schema/RespoEvent
-                        Fn schema/Op $ -> Unit
+                        Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
+                        :features :io :state
                       prevent-default! e
                       , &unit
                     :drop $ fn (e d!)
+                      hint-fn $ Fn respo.schema/RespoEvent
+                        Fn schema/Op (-> Unit) (:features :io :state)
+                        -> Unit
+                        :features :io :state
                       if
                         not= dragging-id $ :id task
                         d! $ schema/Op :task/move dragging-id $ :id task
@@ -249,7 +270,12 @@
                     {} $ :transform "|scale(0.7)"
                     {}
                   :on-click $ fn (e d!)
+                    hint-fn $ Fn respo.schema/RespoEvent
+                      Fn schema/Op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
                     d! $ schema/Op :task/toggle $ :id task
+                    , &unit
                 space-x 8
                 input $ {}
                   :value $ :text task
@@ -261,11 +287,20 @@
                       text-width $ get-width (:text task) |Hind 16
                     {} $ :width $ + 16 text-width
                   :on-input $ fn (e d!)
+                    hint-fn $ Fn respo.schema/RespoEvent
+                      Fn schema/Op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
                     d! $ schema/Op :task/edit (:id task) (respo.core/event-value e)
                     , &unit
                   :on-keydown $ on-keydown (:id task) (:text task) idx
                   :on-click $ fn (e d!)
+                    hint-fn $ Fn respo.schema/RespoEvent
+                      Fn schema/Op (-> Unit) (:features :io :state)
+                      -> Unit
+                      :features :io :state
                     d! $ schema/Op :pointer/touch idx
+                    , &unit
                 <> (:sort-id task)
                   .merge
                     assert-type
@@ -608,11 +643,15 @@
               do (remove-watch! *reel :changes) (clear-cache!)
                 add-watch! *reel :changes $ fn (reel prev) (render-app!)
                 reset! *reel $ reel/refresh updater @*reel schema/store
-                hud! |ok~ |Ok
-              hud! |error build-errors
+                let
+                    hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                  hud-str! |ok~ |Ok
+              let
+                  hud-val! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
+                hud-val! |error build-errors
             , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
         'render-app! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-app! ()
             render-with! mount-target
@@ -622,15 +661,18 @@
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
         'restore-storage! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn restore-storage! (raw)
-            try
-              let
-                  store $ parse-store raw
-                reset! *reel $ reel/record-op updater @*reel (schema/Op :hydrate-storage store) (generate-id!) (host/now-ms)
-                reset! *storage-failed? false
-                , &unit
-              fn (message) (reset! *storage-failed? true)
-                hud! |error $ str "|存档加载失败，已暂停自动保存以保留原数据：" message
-                , &unit
+            match (app.storage/try-parse-store raw)
+              (:ok store)
+                do
+                  reset! *reel $ reel/record-op updater @*reel (schema/Op :hydrate-storage store) (generate-id!) (host/now-ms)
+                  reset! *storage-failed? false
+                  , &unit
+              (:err message)
+                do (reset! *storage-failed? true)
+                  let
+                      hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
+                    hud-str! |error $ str "|存档加载失败，已暂停自动保存以保留原数据：" message
+                  , &unit
           :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
@@ -678,7 +720,7 @@
             :pointer Number
             :dragging-id String
             :dropping-id String
-            :states $ Map respo.schema/CoordKey Dynamic
+            :states $ Map respo.schema/CoordKey respo.schema/StateValue
             :archives $ Map String app.schema/Task
           :examples $ []
           :schema $ quote StructDef
@@ -704,51 +746,158 @@
         :code $ quote $ ns app.schema
           :require $ bisection-key.core :refer $ mid-id
     'app.storage $ %{} 'FileEntry
-      :defs $ {} $ 'parse-store
-        %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn parse-store (raw)
-            let
-                as-map $ fn (value)
-                  if (struct? value) (&struct:to-map value) value
-                normalize-task $ fn (value)
-                  let
-                      data $ as-map value
-                    if (map? data)
-                      let
-                          normalized $ if
-                            match (get data :created-time)
-                              (:none) true
-                              (:some value) (nil? value)
-                            assoc data :created-time 0
-                            , data
-                          normalized $ if
-                            match (get normalized :done-time)
-                              (:none) true
-                              (:some value) (nil? value)
-                            dissoc normalized :done-time
-                            , normalized
-                        if
-                          match (get normalized :archived-time)
-                            (:none) true
-                            (:some value) (nil? value)
-                          dissoc normalized :archived-time
-                          , normalized
-                      , data
-                data $ as-map $ parse-cirru-edn raw
-                  {} $ :Option Option
-                normalized $ if (map? data)
-                  .fold ([] :tasks :archives) data $ fn (acc field)
-                    match (get acc field)
-                      (:none) acc
-                      (:some tasks)
-                        if (map? tasks)
-                          assoc acc field $ filter-map-kv tasks $ fn (id task)
-                            MapEntryDecision :keep id $ normalize-task task
-                          , acc
-                  , data
-              decode-map-as normalized schema/Store
+      :defs $ {}
+        'Store $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defstruct Store
+            :tasks $ Map String schema/Task
+            :pointer Number
+            :dragging-id String
+            :dropping-id String
+            :states $ Map respo.schema/CoordKey EdnValue
+            :archives $ Map String schema/Task
           :examples $ []
-          :schema $ quote $ Fn String (-> schema/Store) (:open :decode)
+          :schema $ quote StructDef
+        'decode-task-edn-res $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-task-edn-res (raw)
+            match raw
+              (:map entries)
+                let?
+                    id $ match
+                      get entries $ EdnValue :tag |id
+                      (:some v)
+                        match v
+                          (:string s) (Result :ok s)
+                          _ $ Result :err "|Expected string :id"
+                      (:none) (Result :err "|Missing :id")
+                    text $ match
+                      get entries $ EdnValue :tag |text
+                      (:some v)
+                        match v
+                          (:string s) (Result :ok s)
+                          _ $ Result :err "|Expected string :text"
+                      (:none) (Result :err "|Missing :text")
+                    done? $ match
+                      get entries $ EdnValue :tag |done?
+                      (:some v)
+                        match v
+                          (:bool b) (Result :ok b)
+                          _ $ Result :err "|Expected bool :done?"
+                      (:none) (Result :err "|Missing :done?")
+                    sort-id $ match
+                      get entries $ EdnValue :tag |sort-id
+                      (:some v)
+                        match v
+                          (:string s) (Result :ok s)
+                          _ $ Result :err "|Expected string :sort-id"
+                      (:none) (Result :err "|Missing :sort-id")
+                    created-time $ match
+                      get entries $ EdnValue :tag |created-time
+                      (:none) (Result :ok 0)
+                      (:some v)
+                        match v
+                          (:nil) (Result :ok 0)
+                          (:number n) (Result :ok n)
+                          _ $ Result :err "|Expected number or nil :created-time"
+                    done-time $ match
+                      get entries $ EdnValue :tag |done-time
+                      (:none) (Result :ok None)
+                      (:some v)
+                        match v
+                          (:nil) (Result :ok None)
+                          (:number n)
+                            Result :ok $ Some n
+                          _ $ Result :err "|Expected number or nil :done-time"
+                    archived-time $ match
+                      get entries $ EdnValue :tag |archived-time
+                      (:none) (Result :ok None)
+                      (:some v)
+                        match v
+                          (:nil) (Result :ok None)
+                          (:number n)
+                            Result :ok $ Some n
+                          _ $ Result :err "|Expected number or nil :archived-time"
+                  Result :ok $ schema/Task :id id :text text :done? done? :sort-id sort-id :created-time created-time :done-time done-time :archived-time archived-time
+              _ $ Result :err "|Expected EDN map for Task"
+          :examples $ []
+          :schema $ quote $ Fn EdnValue
+            -> $ Result schema/Task String
+        'decode-task-map-edn-res $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn decode-task-map-edn-res (raw)
+            match raw
+              (:map entries)
+                let
+                    init $ assert-type
+                      Result :ok $ assert-type ({}) (Map String schema/Task)
+                      Result (Map String schema/Task) String
+                  foldl (to-pairs entries) init $ fn (acc pair)
+                    match acc
+                      (:err msg) (Result :err msg)
+                      (:ok m)
+                        match (nth pair 0)
+                          (:string task-id)
+                            match
+                              decode-task-edn-res $ nth pair 1
+                              (:ok task)
+                                Result :ok $ .assoc m task-id task
+                              (:err msg) (Result :err msg)
+                          _ $ Result :err "|Expected string task key"
+              _ $ Result :err "|Expected EDN map for tasks"
+          :examples $ []
+          :schema $ quote $ Fn EdnValue
+            -> $ Result (Map String schema/Task) String
+        'parse-store $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn parse-store (raw)
+            match (try-parse-store raw)
+              (:ok s) s
+              (:err msg) (raise msg)
+          :examples $ []
+          :schema $ quote $ Fn String (-> schema/Store)
+        'try-parse-store $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn try-parse-store (raw)
+            match (try-parse-cirru-edn-as raw Store)
+              (:ok ps)
+                Result :ok $ schema/Store :tasks (:tasks ps) :pointer (:pointer ps) :dragging-id (:dragging-id ps) :dropping-id (:dropping-id ps) :states ({}) :archives $ :archives ps
+              (:err _)
+                match (edn:parse raw)
+                  (:ok edn)
+                    match edn
+                      (:map entries)
+                        let?
+                            tasks $ match
+                              get entries $ EdnValue :tag |tasks
+                              (:some v) (decode-task-map-edn-res v)
+                              (:none) (Result :err "|Missing :tasks")
+                            archives $ match
+                              get entries $ EdnValue :tag |archives
+                              (:some v) (decode-task-map-edn-res v)
+                              (:none) (Result :err "|Missing :archives")
+                            pointer $ match
+                              get entries $ EdnValue :tag |pointer
+                              (:some v)
+                                match v
+                                  (:number n) (Result :ok n)
+                                  _ $ Result :err "|Expected number :pointer"
+                              (:none) (Result :err "|Missing :pointer")
+                            dragging-id $ match
+                              get entries $ EdnValue :tag |dragging-id
+                              (:some v)
+                                match v
+                                  (:string s) (Result :ok s)
+                                  _ $ Result :err "|Expected string :dragging-id"
+                              (:none) (Result :err "|Missing :dragging-id")
+                            dropping-id $ match
+                              get entries $ EdnValue :tag |dropping-id
+                              (:some v)
+                                match v
+                                  (:string s) (Result :ok s)
+                                  _ $ Result :err "|Expected string :dropping-id"
+                              (:none) (Result :err "|Missing :dropping-id")
+                          Result :ok $ schema/Store :tasks tasks :pointer pointer :dragging-id dragging-id :dropping-id dropping-id :states ({}) :archives archives
+                      _ $ Result :err "|Expected EDN map for Store"
+                  (:err msg) (Result :err msg)
+          :examples $ []
+          :schema $ quote $ Fn String
+            -> $ Result schema/Store String
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.storage
           :require $ app.schema :as schema

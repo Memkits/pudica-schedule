@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { invoke_method } from "@calcit/procs";
 import * as c from "../js-out/calcit.core.mjs";
-import { store, Store, Task } from "../js-out/app.schema.mjs";
+import { Op, store } from "../js-out/app.schema.mjs";
 import { parse_store } from "../js-out/app.storage.mjs";
 import { updater } from "../js-out/app.updater.mjs";
 const tags = c.init_tags([
@@ -19,7 +18,7 @@ const tags = c.init_tags([
   "dropping-id",
   "task/edit",
 ]);
-const get = (value, key) => invoke_method("unwrap", c.get(value, key));
+const get = (value, key) => c.option_$o_unwrap(c.get(value, key));
 export const legacy = `{}
   :tasks $ {} $ |root
     {} (:id |root) (:text |saved-task) (:done? false) (:sort-id |T)
@@ -38,18 +37,18 @@ export const legacy = `{}
 `;
 test("legacy Map storage migrates nested tasks, archives and nullable timestamps", () => {
   const restored = parse_store(legacy);
-  assert.equal(restored.structRef, Store);
+  assert.equal(restored.__struct, "app.schema/Store");
   const task = get(get(restored, tags.tasks), "root");
-  assert.equal(task.structRef, Task);
+  assert.equal(task.__struct, "app.schema/Task");
   assert.equal(get(task, tags.text), "saved-task");
   assert.equal(get(task, tags["created-time"]), 0);
-  assert.ok(invoke_method("none?", get(task, tags["done-time"])));
+  assert.ok(c.option_$o_none_$q_(get(task, tags["done-time"])));
   const archive = get(get(restored, tags.archives), "archived");
-  assert.equal(archive.structRef, Task);
-  assert.equal(invoke_method("unwrap", get(archive, tags["archived-time"])), 30);
+  assert.equal(archive.__struct, "app.schema/Task");
+  assert.equal(c.option_$o_unwrap(get(archive, tags["archived-time"])), 30);
   const edited = updater(
     restored,
-    c._$o__$o_(tags["task/edit"], "root", "edited"),
+    c._PCT__$o__$o_(Op, tags["task/edit"], "root", "edited"),
     "fixture",
     1000,
   );
@@ -58,8 +57,8 @@ test("legacy Map storage migrates nested tasks, archives and nullable timestamps
 });
 test("current Struct storage restores canonical declarations and field layouts", () => {
   const restored = parse_store(c.format_cirru_edn(store));
-  assert.equal(restored.structRef, Store);
-  assert.equal(get(get(restored, tags.tasks), "root").structRef, Task);
+  assert.equal(restored.__struct, "app.schema/Store");
+  assert.equal(get(get(restored, tags.tasks), "root").__struct, "app.schema/Task");
   assert.ok(c._$e_(restored, store));
 });
 test("malformed and wrongly typed storage fails before hydration", () => {

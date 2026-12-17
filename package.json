@@ -18,7 +18,7 @@
   "license": "MIT",
   "devDependencies": {
     "bottom-tip": "^0.1.5",
-    "vite": "8.3.3"
+    "vite": "8.3.7"
   },
   "dependencies": {
     "@calcit/procs": "0.62.0",

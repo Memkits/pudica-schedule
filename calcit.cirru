@@ -24,7 +24,7 @@
                   a $ {} (:inner-text |Ease)
                     :class-name $ str-spaced css/link css/font-fancy
                     :on-click $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -175,7 +175,7 @@
                       js-object (:opacity 0) (:transform "|translateX(8px)")
                     js-object (:duration 300) (:easing |ease) (:fill |forwards)
                   cleanup $ fn (_event)
-                    hint-fn $ Fn JsObject $ -> Unit
+                    fn-type $ Fn JsObject $ -> Unit
                     browser/element-remove! layer
                 calcit.js/set! (.-onfinish animation) cleanup
                 calcit.js/set! (.-oncancel animation) cleanup
@@ -227,7 +227,7 @@
                   :draggable true
                   :on $ {}
                     :dragstart $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -235,7 +235,7 @@
                       d! $ schema/Op :mark/dragging $ :id task
                       , &unit
                     :dragend $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -243,21 +243,21 @@
                       d! $ schema/Op :mark/dropping |
                       , &unit
                     :dragenter $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
                       d! $ schema/Op :mark/dropping $ :id task
                       , &unit
                     :dragover $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
                       prevent-default! e
                       , &unit
                     :drop $ fn (e d!)
-                      hint-fn $ Fn respo.schema/RespoEvent
+                      fn-type $ Fn respo.schema/RespoEvent
                         Fn schema/Op (-> Unit) (:features :io :state)
                         -> Unit
                         :features :io :state
@@ -270,7 +270,7 @@
                     {} $ :transform "|scale(0.7)"
                     {}
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn schema/Op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -287,7 +287,7 @@
                       text-width $ get-width (:text task) |Hind 16
                     {} $ :width $ + 16 text-width
                   :on-input $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn schema/Op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -295,7 +295,7 @@
                     , &unit
                   :on-keydown $ on-keydown (:id task) (:text task) idx
                   :on-click $ fn (e d!)
-                    hint-fn $ Fn respo.schema/RespoEvent
+                    fn-type $ Fn respo.schema/RespoEvent
                       Fn schema/Op (-> Unit) (:features :io :state)
                       -> Unit
                       :features :io :state
@@ -379,7 +379,7 @@
         'on-keydown $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn on-keydown (task-id text idx)
             fn (e dispatch!)
-              hint-fn $ Fn respo.schema/RespoEvent
+              fn-type $ Fn respo.schema/RespoEvent
                 Fn schema/Op $ -> Unit
                 -> Unit
               let
@@ -497,7 +497,6 @@
                         :sort-id $ .unwrap $ get tasks a
                         :sort-id $ .unwrap $ get tasks b
                     map-indexed $ fn (idx task-id)
-                      hint-fn $ Fn Number String $ -> respo.schema/ChildPair
                       keyed-component task-id $ comp-task
                         .unwrap $ get tasks task-id
                         , idx (= pointer idx) dragging-id dropping-id
@@ -580,6 +579,8 @@
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ println |Dispatch: op
             reset! *reel $ reel/record-op updater @*reel op (generate-id!) (host/now-ms)
+            render-app!
+            adjust-focus!
             , &unit
           :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
@@ -594,8 +595,6 @@
             if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
             render-app!
-            add-watch! *reel :changes $ fn (r p) (render-app!)
-            add-watch! *reel :focus $ fn (r p) (adjust-focus!)
             listen-devtools! |k dispatch-control!
             browser/set-before-unload! $ fn (e) (persist-on-unload! e)
             browser/set-interval! persist-storage! 60000
@@ -620,16 +619,13 @@
           :examples $ []
           :schema $ quote $ Fn browser/EventHost (-> Unit) (:features :state)
         'persist-storage! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn persist-storage! (& e)
+          :code $ quote $ defn persist-storage! ()
             when-not @*storage-failed? $ browser/storage-set!
               .unwrap $ get config/site :storage-key
               format-cirru-edn $ :store @*reel
             , &unit
           :examples $ []
-          :schema $ quote $ Fn
-            & $ JsNullish JsObject
-            -> Unit
-            :features :js-ffi :state
+          :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
         'persist-when-hidden! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn persist-when-hidden! (_event)
             match (browser/visibility-state)
@@ -640,9 +636,10 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (remove-watch! *reel :changes) (clear-cache!)
-                add-watch! *reel :changes $ fn (reel prev) (render-app!)
+              do (clear-cache!)
                 reset! *reel $ reel/refresh updater @*reel schema/store
+                render-app!
+                adjust-focus!
                 let
                     hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                   hud-str! |ok~ |Ok
@@ -1055,7 +1052,6 @@
             sort
               .to-list $ distinct-values tasks
               fn (a b)
-                hint-fn $ Fn schema/Task schema/Task $ -> Number
                 &compare (:sort-id a) (:sort-id b)
           :examples $ []
           :schema $ quote $ Fn (Map String schema/Task)

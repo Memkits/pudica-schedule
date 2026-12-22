@@ -21,7 +21,7 @@
     "vite": "8.3.7"
   },
   "dependencies": {
-    "@calcit/procs": "0.69.7",
+    "@calcit/procs": "0.75.0",
     "shortid": "^2.2.17"
   }
 }

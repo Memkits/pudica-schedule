@@ -3,14 +3,13 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |respo.calcit/ |respo-ui.calcit/ |reel.calcit/ |bisection-key/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.schema/Op
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {}
-        'comp-container $ %{} 'CodeEntry (:doc |)
+        'comp-container $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
@@ -41,18 +40,16 @@
                 if config/dev?
                   Some $ comp-typed-reel (:states store) reel ({}) on-control
                   , None
-          :examples $ []
           :schema $ quote $ Fn (reel.typed/State schema/Op schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
             -> respo.schema/Component
             :features :io :js-ffi :state
-        'comp-transparent $ %{} 'CodeEntry (:doc |)
+        'comp-transparent $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-transparent ()
             span $ {} (:class-name |transparent)
               :style $ {} (:width 1) (:height 1) (:background-color |red) (:display :inline-block)
-          :examples $ []
           :schema $ quote $ Fn (-> respo.schema/Component)
-        'open-reviewer! $ %{} 'CodeEntry (:doc |)
+        'open-reviewer! $ %{} 'CodeEntry
           :code $ quote $ defn open-reviewer! (store)
             let
                 url $ if config/dev? |http://localhost:3000 $ str
@@ -61,73 +58,63 @@
               browser/storage-set! |pudica-schedule-viewer $ format-cirru-edn store
               browser/window-open url
               , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Store (-> Unit) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo-ui.css :as css
-            respo.core :refer $ defcomp action-> <> div span button a
-            respo.comp.space :refer $ space-x
-            js-ffi.browser :as browser
-            app.comp.todolist :refer $ comp-todolist
-            respo.comp.inspect :refer $ comp-inspect
-            app.style :as style
-            app.config :as config
-            reel.comp.reel :refer $ comp-typed-reel
-            app.schema :as schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo-ui.css :as css
+          respo.core :refer $ defcomp action-> <> div span button a
+          respo.comp.space :refer $ space-x
+          js-ffi.browser :as browser
+          app.comp.todolist :refer $ comp-todolist
+          respo.comp.inspect :refer $ comp-inspect
+          app.style :as style
+          app.config :as config
+          reel.comp.reel :refer $ comp-typed-reel
+          app.schema :as schema
     'app.comp.task $ %{} 'FileEntry
       :defs $ {}
-        'AnimatedElementHost $ %{} 'CodeEntry (:doc |)
+        'AnimatedElementHost $ %{} 'CodeEntry
           :code $ quote $ deftrait AnimatedElementHost
             .animate $ Fn app.comp.task/AnimatedElementHost JsObject JsObject $ -> app.comp.task/AnimationHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'AnimationHost $ %{} 'CodeEntry (:doc |)
+        'AnimationHost $ %{} 'CodeEntry
           :code $ quote $ deftrait AnimationHost
             :onfinish $ Fn JsObject $ -> Unit
             :oncancel $ Fn JsObject $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :writable $ #{} :oncancel :onfinish
           :schema $ quote Trait
-        'DataTransferHost $ %{} 'CodeEntry (:doc |)
+        'DataTransferHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DataTransferHost
             .set-data! $ Fn app.comp.task/DataTransferHost String String $ -> Unit
             .set-drag-image! $ Fn app.comp.task/DataTransferHost js-ffi.browser/DomElementHost Number Number $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:set-data! |setData) (:set-drag-image! |setDragImage)
           :schema $ quote Trait
-        'DragEventHost $ %{} 'CodeEntry (:doc |)
+        'DragEventHost $ %{} 'CodeEntry
           :code $ quote $ deftrait DragEventHost
             :data-transfer $ JsNullish JsObject
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'InteractionEventHost $ %{} 'CodeEntry (:doc |)
+        'InteractionEventHost $ %{} 'CodeEntry
           :code $ quote $ deftrait InteractionEventHost
             .prevent-default! $ Fn app.comp.task/InteractionEventHost $ -> Unit
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :prevent-default! |preventDefault
           :schema $ quote Trait
-        'KeyInfo $ %{} 'CodeEntry (:doc |)
+        'KeyInfo $ %{} 'CodeEntry
           :code $ quote $ defstruct KeyInfo (:shift? Bool) (:ctrl? Bool) (:meta? Bool)
-          :examples $ []
           :schema $ quote StructDef
-        'KeyboardModifiersHost $ %{} 'CodeEntry (:doc |)
+        'KeyboardModifiersHost $ %{} 'CodeEntry
           :code $ quote $ deftrait KeyboardModifiersHost (:shift-key? 'Bool) (:ctrl-key? 'Bool) (:meta-key? 'Bool)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} (:ctrl-key? |ctrlKey) (:meta-key? |metaKey) (:shift-key? |shiftKey)
           :schema $ quote Trait
-        'StyleHost $ %{} 'CodeEntry (:doc |)
+        'StyleHost $ %{} 'CodeEntry
           :code $ quote $ deftrait StyleHost (:opacity 'String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
         'animate-enter! $ %{} 'CodeEntry
@@ -141,7 +128,6 @@
                   js-object $ :transform "|translateX(0px)"
                 js-object (:duration 300) (:easing |ease)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn respo.dom/DomElement (-> Unit) (:features :js-ffi)
         'animate-exit! $ %{} 'CodeEntry
           :doc "|Animate an inert clone in a body-level overlay, outside Respo keyed children. Preserve the visible position and opacity; remove the overlay on finish or cancellation."
@@ -180,9 +166,8 @@
                 calcit.js/set! (.-onfinish animation) cleanup
                 calcit.js/set! (.-oncancel animation) cleanup
             , &unit
-          :examples $ []
           :schema $ quote $ Fn respo.dom/DomElement (-> Unit) (:features :js-ffi)
-        'begin-drag! $ %{} 'CodeEntry (:doc |)
+        'begin-drag! $ %{} 'CodeEntry
           :code $ quote $ defn begin-drag! (e task-id)
             let
                 event $ js-cast (:original-event e) 'app.comp.task/DragEventHost
@@ -193,9 +178,8 @@
                   data-transfer .set-data! |text task-id
                   set-transparent-drag-image! data-transfer
               , &unit
-          :examples $ []
           :schema $ quote $ Fn respo.schema/RespoEvent String (-> Unit) (:features :js-ffi)
-        'comp-task $ %{} 'CodeEntry (:doc |)
+        'comp-task $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-task (task idx focused? dragging-id dropping-id)
             []
               effect-in $ :done? task
@@ -314,18 +298,16 @@
                           :font-family ui/font-code
                         {}
                       Map Tag respo.schema/CssValue
-          :examples $ []
           :schema $ quote $ Fn schema/Task Number Bool String String (-> respo.schema/Component) (:features :state)
-        'css-done $ %{} 'CodeEntry (:doc |)
+        'css-done $ %{} 'CodeEntry
           :code $ quote $ defstyle css-done
             {} $ |$0 $ {} (:width 20) (:height 20)
               :background-color $ hsl 240 90 88 $ Some 0.3
               :cursor :pointer
               :transition-duration |300ms
               :border-radius |50%
-          :examples $ []
           :schema $ quote String
-        'css-task $ %{} 'CodeEntry (:doc |)
+        'css-task $ %{} 'CodeEntry
           :code $ quote $ defstyle css-task
             {}
               |$0 $ {} (:position :absolute) (:padding "|0 16px") (:transition-duration |300ms) (:transition-property |top,transform,outline,opacity,box-shadow) (:align-items :center) (:transform-origin "|8% 50%")
@@ -338,9 +320,8 @@
               |$0:hover $ {}
                 :box-shadow $ str "|2px 2px 8px " $ hsl 0 0 40 (Some 0.2)
                 :z-index 999
-          :examples $ []
           :schema $ quote String
-        'css-text $ %{} 'CodeEntry (:doc |)
+        'css-text $ %{} 'CodeEntry
           :code $ quote $ defstyle css-text
             {}
               |$0 $ {} (:width 600) (:background-color :transparent)
@@ -354,29 +335,25 @@
                 :min-width 48
                 :border :none
               |$0:focus $ {} (:box-shadow :none) (:border :none)
-          :examples $ []
           :schema $ quote String
-        'effect-in $ %{} 'CodeEntry (:doc |)
+        'effect-in $ %{} 'CodeEntry
           :code $ quote $ defeffect effect-in (done?) (action el at-place?)
             match action
               :mount $ animate-enter! el
               :unmount $ animate-exit! el
               _ &unit
-          :examples $ []
           :schema $ quote $ Fn Bool (-> respo.schema/Effect) (:features :js-ffi)
-        'event-host $ %{} 'CodeEntry (:doc |)
+        'event-host $ %{} 'CodeEntry
           :code $ quote $ defn event-host (e)
             js-cast (:original-event e) 'app.comp.task/InteractionEventHost
-          :examples $ []
           :schema $ quote $ Fn respo.schema/RespoEvent (-> InteractionEventHost) (:features :js-ffi)
-        'event-key-info $ %{} 'CodeEntry (:doc |)
+        'event-key-info $ %{} 'CodeEntry
           :code $ quote $ defn event-key-info (e)
             let
                 event $ js-cast (:original-event e) 'app.comp.task/KeyboardModifiersHost
               KeyInfo :shift? (.-shift-key? event) :ctrl? (.-ctrl-key? event) :meta? $ .-meta-key? event
-          :examples $ []
           :schema $ quote $ Fn respo.schema/RespoEvent (-> KeyInfo) (:features :js-ffi)
-        'on-keydown $ %{} 'CodeEntry (:doc |)
+        'on-keydown $ %{} 'CodeEntry
           :code $ quote $ defn on-keydown (task-id text idx)
             fn (e dispatch!)
               fn-type $ Fn respo.schema/RespoEvent
@@ -423,37 +400,33 @@
                       dispatch! $ schema/Op :pointer/after
                   true &unit
               , &unit
-          :examples $ []
           :schema $ quote $ Fn String String Number
             -> $ Fn respo.schema/RespoEvent
               Fn schema/Op $ -> Unit
               -> Unit
               :features :js-ffi
             :features :js-ffi
-        'prevent-default! $ %{} 'CodeEntry (:doc |)
+        'prevent-default! $ %{} 'CodeEntry
           :code $ quote $ defn prevent-default! (e)
             let
                 event $ event-host e
               event .prevent-default!
               , &unit
-          :examples $ []
           :schema $ quote $ Fn respo.schema/RespoEvent (-> Unit) (:features :js-ffi)
-        'set-animation-styles! $ %{} 'CodeEntry (:doc |)
+        'set-animation-styles! $ %{} 'CodeEntry
           :code $ quote $ defn set-animation-styles! (element styles)
             &doseq
               entry $ .to-list styles
               browser/element-set-style! element (&list:nth entry 0) (&list:nth entry 1)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn browser/DomElementHost (Map String String) (-> Unit) (:features :js-ffi)
-        'set-transparent-drag-image! $ %{} 'CodeEntry (:doc |)
+        'set-transparent-drag-image! $ %{} 'CodeEntry
           :code $ quote $ defn set-transparent-drag-image! (data-transfer)
             match (browser/query-selector |.transparent)
               (:none) &unit
               (:some transparent) (data-transfer .set-drag-image! transparent 0 0)
-          :examples $ []
           :schema $ quote $ Fn DataTransferHost (-> Unit) (:features :js-ffi)
-        'strip-ghost-identifiers! $ %{} 'CodeEntry (:doc |)
+        'strip-ghost-identifiers! $ %{} 'CodeEntry
           :code $ quote $ defn strip-ghost-identifiers! (element) (browser/element-remove-attribute! element |id) (browser/element-remove-attribute! element |data-comp)
             let
                 children $ .-children element
@@ -463,24 +436,22 @@
                   (:none) &unit
                   (:some child) (strip-ghost-identifiers! child)
             , &unit
-          :examples $ []
           :schema $ quote $ Fn browser/DomElementHost (-> Unit) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.task
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo-ui.css :as css
-            respo.core :refer $ defcomp div span input <> defeffect
-            respo.css :refer $ defstyle
-            respo.comp.space :refer $ space-x
-            js-ffi.browser :as browser
-            app.util.dom :refer $ get-width
-            app.config :refer $ demo?
-            app.schema :as schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.task $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo-ui.css :as css
+          respo.core :refer $ defcomp div span input <> defeffect
+          respo.css :refer $ defstyle
+          respo.comp.space :refer $ space-x
+          js-ffi.browser :as browser
+          app.util.dom :refer $ get-width
+          app.config :refer $ demo?
+          app.schema :as schema
     'app.comp.todolist $ %{} 'FileEntry
       :defs $ {}
-        'comp-todolist $ %{} 'CodeEntry (:doc |)
+        'comp-todolist $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-todolist (tasks pointer dragging-id dropping-id)
             div
               {} $ :style $ {} (:position :relative)
@@ -506,65 +477,56 @@
                     str
                       + 2 $ * 49 pointer
                       , |px
-          :examples $ []
           :schema $ quote $ Fn (Map String app.schema/Task) Number String String (-> respo.schema/Component) (:features :state)
-        'css-cursor $ %{} 'CodeEntry (:doc |)
+        'css-cursor $ %{} 'CodeEntry
           :code $ quote $ defstyle css-cursor
             {} $ |$0 $ {} (:left -20) (:width 8) (:height 40)
               :background-color $ hsl 30 90 80
               :position :absolute
               :transition |600ms
               :border-radius |4px
-          :examples $ []
           :schema $ quote String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.todolist
-          :require
-            respo-ui.core :refer $ hsl
-            respo-ui.core :as ui
-            respo.core :refer $ defcomp div button keyed-> keyed-component
-            respo.css :refer $ defstyle
-            respo.comp.space :refer $ =<
-            app.comp.task :refer $ comp-task
-            clojure.string :as string
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.todolist $ :require
+          respo-ui.core :refer $ hsl
+          respo-ui.core :as ui
+          respo.core :refer $ defcomp div button keyed-> keyed-component
+          respo.css :refer $ defstyle
+          respo.comp.space :refer $ =<
+          app.comp.task :refer $ comp-task
+          clojure.string :as string
     'app.config $ %{} 'FileEntry
       :defs $ {}
-        'demo? $ %{} 'CodeEntry (:doc |)
+        'demo? $ %{} 'CodeEntry
           :code $ quote $ def demo?
             = |true $ .unwrap-or (get-env |demo) |false
-          :examples $ []
           :schema $ quote Bool
-        'dev? $ %{} 'CodeEntry (:doc |)
+        'dev? $ %{} 'CodeEntry
           :code $ quote $ def dev?
             = |dev $ .unwrap-or (get-env |mode) |release
-          :examples $ []
           :schema $ quote Bool
-        'site $ %{} 'CodeEntry (:doc |)
+        'site $ %{} 'CodeEntry
           :code $ quote $ def site
             {} (:title |Pudica) (:icon |https://cdn.tiye.me/logo/pudica.png) (:storage-key |pudica-schedule)
-          :examples $ []
           :schema $ quote $ Map Tag String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.config
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.config
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*reel $ %{} 'CodeEntry (:doc |)
+        '*reel $ %{} 'CodeEntry
           :code $ quote $ defref *reel (reel/new-reel schema/store)
-          :examples $ []
           :schema $ quote $ Ref (reel/State schema/Op schema/Store)
-        '*storage-failed? $ %{} 'CodeEntry (:doc |)
+        '*storage-failed? $ %{} 'CodeEntry
           :code $ quote $ defref *storage-failed? false
-          :examples $ []
           :schema $ quote $ Ref Bool
-        'adjust-focus! $ %{} 'CodeEntry (:doc |)
+        'adjust-focus! $ %{} 'CodeEntry
           :code $ quote $ defn adjust-focus! ()
             browser/set-timeout!
               fn () $ adjust-focus-now!
               , 0
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'adjust-focus-now! $ %{} 'CodeEntry (:doc |)
+        'adjust-focus-now! $ %{} 'CodeEntry
           :code $ quote $ defn adjust-focus-now! ()
             let
                 store $ :store @*reel
@@ -573,24 +535,21 @@
                 browser/query-selector $ str |#input- pointer
                 (:none) &unit
                 (:some input) (browser/element-focus! input)
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op)
             when config/dev? $ println |Dispatch: op
             reset! *reel $ reel/record-op updater @*reel op (generate-id!) (host/now-ms)
             render-app!
             adjust-focus!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn schema/Op (-> Unit) (:features :io :js-ffi :state)
-        'dispatch-control! $ %{} 'CodeEntry (:doc |)
+        'dispatch-control! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-control! (control)
             reset! *reel $ reel/apply-control updater @*reel control
             , &unit
-          :examples $ []
           :schema $ quote $ Fn reel/Control (-> Unit) (:features :io :state)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! ()
             if config/dev? $ calcit.js/load-console-formatter!
             println "|Running mode:" $ if config/dev? |dev |release
@@ -604,36 +563,30 @@
               (:none) &unit
               (:some raw) (restore-storage! raw)
             println "|App started."
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mount-target $ %{} 'CodeEntry (:doc |)
+        'mount-target $ %{} 'CodeEntry
           :code $ quote $ def mount-target (query-mount-target)
-          :examples $ []
           :schema $ quote $ JsNullish respo.dom/DomElement
-        'parse-store $ %{} 'CodeEntry (:doc |)
+        'parse-store $ %{} 'CodeEntry
           :code $ quote $ defn parse-store (raw) (storage/parse-store raw)
-          :examples $ []
           :schema $ quote $ Fn String (-> schema/Store) (:features :js-ffi)
-        'persist-on-unload! $ %{} 'CodeEntry (:doc |)
+        'persist-on-unload! $ %{} 'CodeEntry
           :code $ quote $ defn persist-on-unload! (_event) (persist-storage!)
-          :examples $ []
           :schema $ quote $ Fn browser/EventHost (-> Unit) (:features :state)
-        'persist-storage! $ %{} 'CodeEntry (:doc |)
+        'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             when-not @*storage-failed? $ browser/storage-set!
               .unwrap $ get config/site :storage-key
               format-cirru-edn $ :store @*reel
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
-        'persist-when-hidden! $ %{} 'CodeEntry (:doc |)
+        'persist-when-hidden! $ %{} 'CodeEntry
           :code $ quote $ defn persist-when-hidden! (_event)
             match (browser/visibility-state)
               (:visible) &unit
               _ $ persist-storage!
-          :examples $ []
           :schema $ quote $ Fn browser/EventHost (-> Unit) (:features :js-ffi :state)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
               do (clear-cache!)
@@ -647,16 +600,14 @@
                   hud-val! $ js-cast hud! $ Fn String JsObject (-> Unit) (:features :io :js-ffi)
                 hud-val! |error build-errors
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! ()
             render-with! mount-target
               fn () $ comp-container @*reel dispatch-control!
               , dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-        'restore-storage! $ %{} 'CodeEntry (:doc |)
+        'restore-storage! $ %{} 'CodeEntry
           :code $ quote $ defn restore-storage! (raw)
             match (app.storage/try-parse-store raw)
               (:ok store)
@@ -670,27 +621,25 @@
                       hud-str! $ js-cast hud! $ Fn String String (-> Unit) (:features :io :js-ffi)
                     hud-str! |error $ str "|存档加载失败，已暂停自动保存以保留原数据：" message
                   , &unit
-          :examples $ []
           :schema $ quote $ Fn String (-> Unit) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            respo.core :refer $ render-with! clear-cache! realize-ssr!
-            respo.main :refer $ query-mount-target
-            js-ffi.browser :as browser
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            app.schema :as schema
-            reel.util :refer $ listen-devtools!
-            app.config :as config
-            |./calcit.build-errors :default build-errors
-            |bottom-tip :default hud!
-            app.storage :as storage
-            reel.typed :as reel
-            js-ffi.shared :as host
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          respo.core :refer $ render-with! clear-cache! realize-ssr!
+          respo.main :refer $ query-mount-target
+          js-ffi.browser :as browser
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          app.schema :as schema
+          reel.util :refer $ listen-devtools!
+          app.config :as config
+          |./calcit.build-errors :default build-errors
+          |bottom-tip :default hud!
+          app.storage :as storage
+          reel.typed :as reel
+          js-ffi.shared :as host
     'app.schema $ %{} 'FileEntry
       :defs $ {}
-        'Op $ %{} 'CodeEntry (:doc |)
+        'Op $ %{} 'CodeEntry
           :code $ quote $ defenum Op
             :states (List respo.schema/CoordKey) String
             :task/add-before String
@@ -709,9 +658,8 @@
             :mark/dragging String
             :mark/dropping String
             :hydrate-storage app.schema/Store
-          :examples $ []
           :schema $ quote EnumDef
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :tasks $ Map String app.schema/Task
             :pointer Number
@@ -719,32 +667,28 @@
             :dropping-id String
             :states $ Map respo.schema/CoordKey respo.schema/StateValue
             :archives $ Map String app.schema/Task
-          :examples $ []
           :schema $ quote StructDef
-        'Task $ %{} 'CodeEntry (:doc |)
+        'Task $ %{} 'CodeEntry
           :code $ quote $ defstruct Task (:id String) (:text String) (:done? Bool) (:sort-id String) (:created-time Number)
             :done-time $ Option Number
             :archived-time $ Option Number
-          :examples $ []
           :schema $ quote StructDef
-        'store $ %{} 'CodeEntry (:doc |)
+        'store $ %{} 'CodeEntry
           :code $ quote $ def store
             Store :tasks
               {} $ |root $ -> task (assoc :id |root) (assoc :sort-id mid-id)
               , :pointer 0 :dragging-id | :dropping-id | :states ({}) :archives $ {}
-          :examples $ []
           :schema $ quote Store
-        'task $ %{} 'CodeEntry (:doc |)
+        'task $ %{} 'CodeEntry
           :code $ quote $ def task
             Task :id | :text | :done? false :sort-id mid-id :created-time 0 :done-time None :archived-time None
-          :examples $ []
           :schema $ quote Task
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.schema
-          :require $ bisection-key.core :refer $ mid-id
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.schema $ :require
+          bisection-key.core :refer $ mid-id
     'app.storage $ %{} 'FileEntry
       :defs $ {}
-        'Store $ %{} 'CodeEntry (:doc |)
+        'Store $ %{} 'CodeEntry
           :code $ quote $ defstruct Store
             :tasks $ Map String schema/Task
             :pointer Number
@@ -752,9 +696,8 @@
             :dropping-id String
             :states $ Map respo.schema/CoordKey EdnValue
             :archives $ Map String schema/Task
-          :examples $ []
           :schema $ quote StructDef
-        'decode-task-edn-res $ %{} 'CodeEntry (:doc |)
+        'decode-task-edn-res $ %{} 'CodeEntry
           :code $ quote $ defn decode-task-edn-res (raw)
             match raw
               (:map entries)
@@ -815,10 +758,9 @@
                           _ $ Result :err "|Expected number or nil :archived-time"
                   Result :ok $ schema/Task :id id :text text :done? done? :sort-id sort-id :created-time created-time :done-time done-time :archived-time archived-time
               _ $ Result :err "|Expected EDN map for Task"
-          :examples $ []
           :schema $ quote $ Fn EdnValue
             -> $ Result schema/Task String
-        'decode-task-map-edn-res $ %{} 'CodeEntry (:doc |)
+        'decode-task-map-edn-res $ %{} 'CodeEntry
           :code $ quote $ defn decode-task-map-edn-res (raw)
             match raw
               (:map entries)
@@ -839,17 +781,15 @@
                               (:err msg) (Result :err msg)
                           _ $ Result :err "|Expected string task key"
               _ $ Result :err "|Expected EDN map for tasks"
-          :examples $ []
           :schema $ quote $ Fn EdnValue
             -> $ Result (Map String schema/Task) String
-        'parse-store $ %{} 'CodeEntry (:doc |)
+        'parse-store $ %{} 'CodeEntry
           :code $ quote $ defn parse-store (raw)
             match (try-parse-store raw)
               (:ok s) s
               (:err msg) (raise msg)
-          :examples $ []
           :schema $ quote $ Fn String (-> schema/Store)
-        'try-parse-store $ %{} 'CodeEntry (:doc |)
+        'try-parse-store $ %{} 'CodeEntry
           :code $ quote $ defn try-parse-store (raw)
             match (try-parse-cirru-edn-as raw Store)
               (:ok ps)
@@ -892,15 +832,13 @@
                           Result :ok $ schema/Store :tasks tasks :pointer pointer :dragging-id dragging-id :dropping-id dropping-id :states ({}) :archives archives
                       _ $ Result :err "|Expected EDN map for Store"
                   (:err msg) (Result :err msg)
-          :examples $ []
           :schema $ quote $ Fn String
             -> $ Result schema/Store String
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.storage
-          :require $ app.schema :as schema
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.storage $ :require (app.schema :as schema)
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'add-after $ %{} 'CodeEntry (:doc |)
+        'add-after $ %{} 'CodeEntry
           :code $ quote $ defn add-after (store task-id op-id op-time)
             let
                 tasks $ :tasks store
@@ -919,9 +857,8 @@
                 next-tasks $ assoc tasks op-id new-task
               -> store (assoc :tasks next-tasks)
                 assoc :pointer $ inc $ :pointer store
-          :examples $ []
           :schema $ quote $ Fn schema/Store String String Number (-> schema/Store)
-        'add-before $ %{} 'CodeEntry (:doc |)
+        'add-before $ %{} 'CodeEntry
           :code $ quote $ defn add-before (store task-id op-id op-time)
             let
                 tasks $ :tasks store
@@ -939,9 +876,8 @@
                 new-task $ -> schema/task (assoc :id op-id) (assoc :sort-id new-sort-id) (assoc :created-time op-time)
                 next-tasks $ assoc tasks op-id new-task
               assoc store :tasks next-tasks
-          :examples $ []
           :schema $ quote $ Fn schema/Store String String Number (-> schema/Store)
-        'delete-task $ %{} 'CodeEntry (:doc |)
+        'delete-task $ %{} 'CodeEntry
           :code $ quote $ defn delete-task (store task-id idx)
             if
               = 1 $ .len $ :tasks store
@@ -949,9 +885,8 @@
                   next-pointer $ if (= 0 idx) 0 $ dec (:pointer store)
                   next-tasks $ dissoc (:tasks store) task-id
                 -> store (assoc :tasks next-tasks) (assoc :pointer next-pointer)
-          :examples $ []
           :schema $ quote $ Fn schema/Store String Number (-> schema/Store)
-        'move-task $ %{} 'CodeEntry (:doc |)
+        'move-task $ %{} 'CodeEntry
           :code $ quote $ defn move-task (store from-id to-id)
             let
                 tasks $ :tasks store
@@ -985,9 +920,8 @@
                 next-task $ assoc from-task :sort-id new-sort-id
                 next-tasks $ assoc tasks from-id next-task
               -> store (assoc :tasks next-tasks) (assoc :pointer new-pointer)
-          :examples $ []
           :schema $ quote $ Fn schema/Store String String (-> schema/Store)
-        'move-task-down $ %{} 'CodeEntry (:doc |)
+        'move-task-down $ %{} 'CodeEntry
           :code $ quote $ defn move-task-down (store from-id)
             let
                 tasks $ :tasks store
@@ -1006,9 +940,8 @@
                       assoc target-id $ assoc target-task :sort-id $ :sort-id from-task
                   -> store (assoc :tasks next-tasks)
                     assoc :pointer $ inc current-index
-          :examples $ []
           :schema $ quote $ Fn schema/Store String (-> schema/Store)
-        'move-task-up $ %{} 'CodeEntry (:doc |)
+        'move-task-up $ %{} 'CodeEntry
           :code $ quote $ defn move-task-up (store from-id)
             let
                 tasks $ :tasks store
@@ -1025,9 +958,8 @@
                     assoc target-id $ assoc target-task :sort-id $ :sort-id from-task
                 -> store (assoc :tasks next-tasks)
                   assoc :pointer $ dec current-index
-          :examples $ []
           :schema $ quote $ Fn schema/Store String (-> schema/Store)
-        'relax-tasks $ %{} 'CodeEntry (:doc |)
+        'relax-tasks $ %{} 'CodeEntry
           :code $ quote $ defn relax-tasks (store op-id op-time)
             let
                 tasks $ :tasks store
@@ -1045,18 +977,16 @@
               -> store (assoc :tasks ensured-tasks)
                 assoc :archives $ .merge (:archives store) done-tasks
                 assoc :pointer 0
-          :examples $ []
           :schema $ quote $ Fn schema/Store String Number (-> schema/Store)
-        'sorted-tasks $ %{} 'CodeEntry (:doc |)
+        'sorted-tasks $ %{} 'CodeEntry
           :code $ quote $ defn sorted-tasks (tasks)
             sort
               .to-list $ distinct-values tasks
               fn (a b)
                 &compare (:sort-id a) (:sort-id b)
-          :examples $ []
           :schema $ quote $ Fn (Map String schema/Task)
             -> $ List schema/Task
-        'swap-tasks $ %{} 'CodeEntry (:doc |)
+        'swap-tasks $ %{} 'CodeEntry
           :code $ quote $ defn swap-tasks (store from-id to-id new-pointer)
             let
                 tasks $ :tasks store
@@ -1066,9 +996,8 @@
                   assoc from-id $ assoc from-task :sort-id $ :sort-id to-task
                   assoc to-id $ assoc to-task :sort-id $ :sort-id from-task
               -> store (assoc :tasks next-tasks) (assoc :pointer new-pointer)
-          :examples $ []
           :schema $ quote $ Fn schema/Store String String Number (-> schema/Store)
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
             match op
               (:states cursor s)
@@ -1107,7 +1036,6 @@
               (:mark/dropping data) (assoc store :dropping-id data)
               (:hydrate-storage data) data
               _ store
-          :examples $ []
           :schema $ quote $ Fn schema/Store schema/Op String Number (-> schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |state-update-preserves-paths)
             :code $ quote $ let
@@ -1131,46 +1059,40 @@
                 :states $ updater store
                   schema/Op :states ([] :panel 7) |draft
                   , |test 0
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require (app.schema :as schema) (respo.cursor :as cursor)
-            bisection-key.core :refer $ bisect max-id min-id mid-id
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require (app.schema :as schema) (respo.cursor :as cursor)
+          bisection-key.core :refer $ bisect max-id min-id mid-id
     'app.util.dom $ %{} 'FileEntry
       :defs $ {}
-        '*canvas-element $ %{} 'CodeEntry (:doc |)
+        '*canvas-element $ %{} 'CodeEntry
           :code $ quote $ defref *canvas-element (create-canvas)
-          :examples $ []
           :schema $ quote $ Ref (Option CanvasHost)
-        'CanvasContextHost $ %{} 'CodeEntry (:doc |)
+        'CanvasContextHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CanvasContextHost (:font 'String)
             .measure-text $ Fn app.util.dom/CanvasContextHost String $ -> app.util.dom/TextMetricsHost
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :measure-text |measureText
             :writable $ #{} :font
           :schema $ quote Trait
-        'CanvasHost $ %{} 'CodeEntry (:doc |)
+        'CanvasHost $ %{} 'CodeEntry
           :code $ quote $ deftrait CanvasHost
             .get-context $ Fn app.util.dom/CanvasHost String $ -> (JsNullish JsObject)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :get-context |getContext
           :schema $ quote Trait
-        'TextMetricsHost $ %{} 'CodeEntry (:doc |)
+        'TextMetricsHost $ %{} 'CodeEntry
           :code $ quote $ deftrait TextMetricsHost (:width 'Number)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
           :schema $ quote Trait
-        'create-canvas $ %{} 'CodeEntry (:doc |)
+        'create-canvas $ %{} 'CodeEntry
           :code $ quote $ defn create-canvas ()
             if (browser/document-available?)
               Some $ js-cast (browser/create-element |canvas) 'app.util.dom/CanvasHost
               , None
-          :examples $ []
           :schema $ quote $ Fn
             -> $ Option CanvasHost
             :features :js-ffi
-        'get-width $ %{} 'CodeEntry (:doc |)
+        'get-width $ %{} 'CodeEntry
           :code $ quote $ defn get-width (text font-family font-size)
             match @*canvas-element
               (:none) 0
@@ -1181,8 +1103,6 @@
                       ctx $ js-cast raw-context 'app.util.dom/CanvasContextHost
                     calcit.js/set! (.-font ctx) (str font-size "|px " font-family)
                     .-width $ ctx .measure-text text
-          :examples $ []
           :schema $ quote $ Fn String String Number (-> Number) (:features :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.util.dom
-          :require $ js-ffi.browser :as browser
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.util.dom $ :require (js-ffi.browser :as browser)

@@ -6,6 +6,8 @@ Pudica Schedule
 
 Demo: http://r.tiye.me/Memkits/pudica-schedule/
 
+Browse `calcit.cirru` source online: <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=Memkits/pudica-schedule" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>.
+
 ![](https://cdn.tiye.me/logo/pudica.png)
 
 Features:

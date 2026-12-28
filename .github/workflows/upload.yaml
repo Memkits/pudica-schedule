@@ -37,7 +37,7 @@ jobs:
         yarn --version
 
     - name: Set up Calcit and Caps
-      uses: calcit-lang/setup-calcit@v1.6.1
+      uses: calcit-lang/setup-calcit@v1.7.0
       with:
         deps-file: deps.cirru
         tools: calcit,caps

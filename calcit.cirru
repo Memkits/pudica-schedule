@@ -13,10 +13,15 @@
           :code $ quote $ defcomp comp-container (reel on-control)
             let
                 store $ :store reel
+                states $ bind-states-value-op (:states store)
+                  fn (cursor next-state)
+                    schema/Op :states cursor $ match next-state
+                      (String s) s
+                      _ |
               div
                 {}
                   :class-name $ str-spaced css/global css/fullscreen
-                  :style $ .merge $ {} (:background-position "|left top") (:overflow :auto) (:padding "|160px 200px") (; :color :white)
+                  :style $ .merge $ {} (:background-position "|left top") (:overflow :auto) (:padding "|160px 200px")
                 comp-todolist (:tasks store) (:pointer store) (:dragging-id store) (:dropping-id store)
                 div
                   {} $ :style $ {} (:position :fixed) (:bottom 0) (:left 16)
@@ -38,7 +43,7 @@
                   Some $ comp-inspect |Store store $ {}
                   , None
                 if config/dev?
-                  Some $ comp-typed-reel (:states store) reel ({}) on-control
+                  Some $ comp-typed-reel states reel ({}) on-control
                   , None
           :schema $ quote $ Fn (reel.typed/State schema/Op schema/Store)
             Fn reel.typed/Control (-> Unit) (:features :io :state)
@@ -73,6 +78,7 @@
           app.config :as config
           reel.comp.reel :refer $ comp-typed-reel
           app.schema :as schema
+          respo.hooks :refer $ bind-states-value-op
     'app.comp.task $ %{} 'FileEntry
       :defs $ {}
         'AnimatedElementHost $ %{} 'CodeEntry
@@ -1039,10 +1045,15 @@
           :schema $ quote $ Fn schema/Store schema/Op String Number (-> schema/Store)
           :tests $ [] $ %{} 'TestEntry (:name |state-update-preserves-paths)
             :code $ quote $ let
-                states $ {} (:keep |value) (:panel nil)
+                states $ assert-type
+                  {} (:keep |value)
+                    :panel $ {}
+                  Map respo.schema/CoordKey respo.schema/StateValue
                 store $ assoc schema/store :states states
               assert=
-                {} (:keep |value) (:panel nil) (:data |draft)
+                {} (:keep |value)
+                  :panel $ {}
+                  :data |draft
                 :states $ updater store
                   schema/Op :states ([]) |draft
                   , |test 0
@@ -1057,7 +1068,9 @@
                   :panel $ {} $ 7
                     {} $ :data |draft
                 :states $ updater store
-                  schema/Op :states ([] :panel 7) |draft
+                  schema/Op :states
+                    assert-type ([] :panel 7) (List respo.schema/CoordKey)
+                    , |draft
                   , |test 0
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.updater $ :require (app.schema :as schema) (respo.cursor :as cursor)

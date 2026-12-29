@@ -169,8 +169,7 @@
                   cleanup $ fn (_event)
                     fn-type $ Fn JsObject $ -> Unit
                     browser/element-remove! layer
-                calcit.js/set! (.-onfinish animation) cleanup
-                calcit.js/set! (.-oncancel animation) cleanup
+                bind-animation-cleanup! animation cleanup
             , &unit
           :schema $ quote $ Fn respo.dom/DomElement (-> Unit) (:features :js-ffi)
         'begin-drag! $ %{} 'CodeEntry
@@ -185,6 +184,15 @@
                   set-transparent-drag-image! data-transfer
               , &unit
           :schema $ quote $ Fn respo.schema/RespoEvent String (-> Unit) (:features :js-ffi)
+        'bind-animation-cleanup! $ %{} 'CodeEntry
+          :code $ quote $ defn bind-animation-cleanup! (animation cleanup)
+            calcit.js/set! (.-onfinish animation) cleanup
+            calcit.js/set! (.-oncancel animation) cleanup
+            , &unit
+          :schema $ quote $ Fn AnimationHost
+            Fn JsObject $ -> Unit
+            -> Unit
+            :features :js-ffi
         'comp-task $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-task (task idx focused? dragging-id dropping-id)
             []
@@ -436,8 +444,9 @@
           :code $ quote $ defn strip-ghost-identifiers! (element) (browser/element-remove-attribute! element |id) (browser/element-remove-attribute! element |data-comp)
             let
                 children $ .-children element
+                child-count $ .-child-element-count element
               &doseq
-                idx $ range $ .-length children
+                idx $ range child-count
                 match (browser/child-element-at children idx)
                   (:none) &unit
                   (:some child) (strip-ghost-identifiers! child)
@@ -468,15 +477,12 @@
                     + 8 $ * 40 $ .len tasks
                     , |px
                 keyed-> ({})
-                  -> tasks (keys) (.to-list)
+                  -> tasks (distinct-values) (.to-list)
                     sort $ fn (a b)
-                      &compare
-                        :sort-id $ .unwrap $ get tasks a
-                        :sort-id $ .unwrap $ get tasks b
-                    map-indexed $ fn (idx task-id)
-                      keyed-component task-id $ comp-task
-                        .unwrap $ get tasks task-id
-                        , idx (= pointer idx) dragging-id dropping-id
+                      &compare (:sort-id a) (:sort-id b)
+                    map-indexed $ fn (idx task)
+                      keyed-component (:id task)
+                        comp-task task idx (= pointer idx) dragging-id dropping-id
                     sort $ fn (a b) (&compare a.:key b.:key)
                 div $ {} (:class-name css-cursor)
                   :style $ {} $ :top
@@ -565,7 +571,7 @@
             browser/set-interval! persist-storage! 60000
             browser/add-event-listener! |visibilitychange $ fn (e) (persist-when-hidden! e)
             match
-              browser/storage-get $ .unwrap $ get config/site :storage-key
+              browser/storage-get $ .unwrap-or (get config/site :storage-key) |pudica-schedule
               (:none) &unit
               (:some raw) (restore-storage! raw)
             println "|App started."
@@ -582,7 +588,7 @@
         'persist-storage! $ %{} 'CodeEntry
           :code $ quote $ defn persist-storage! ()
             when-not @*storage-failed? $ browser/storage-set!
-              .unwrap $ get config/site :storage-key
+              .unwrap-or (get config/site :storage-key) |pudica-schedule
               format-cirru-edn $ :store @*reel
             , &unit
           :schema $ quote $ Fn (-> Unit) (:features :js-ffi :state)
@@ -848,40 +854,46 @@
           :code $ quote $ defn add-after (store task-id op-id op-time)
             let
                 tasks $ :tasks store
-                base-task $ .unwrap $ get tasks task-id
-                base-sort-id $ :sort-id base-task
-                all-sort-ids $ -> tasks (distinct-values) (.to-list)
-                  map $ fn (task)
-                    :sort-id $ assert-type task schema/Task
-                  sort &compare
-                sort-id-after $ .unwrap-or
-                  first $ filter all-sort-ids $ fn (x)
-                    > (&compare x base-sort-id) 0
-                  , max-id
-                new-sort-id $ bisect base-sort-id sort-id-after
-                new-task $ -> schema/task (assoc :id op-id) (assoc :sort-id new-sort-id) (assoc :created-time op-time)
-                next-tasks $ assoc tasks op-id new-task
-              -> store (assoc :tasks next-tasks)
-                assoc :pointer $ inc $ :pointer store
+              match (get tasks task-id)
+                (:none) store
+                (:some base-task)
+                  let
+                      base-sort-id $ :sort-id base-task
+                      all-sort-ids $ -> tasks (distinct-values) (.to-list)
+                        map $ fn (task)
+                          :sort-id $ assert-type task schema/Task
+                        sort &compare
+                      sort-id-after $ .unwrap-or
+                        first $ filter all-sort-ids $ fn (x)
+                          > (&compare x base-sort-id) 0
+                        , max-id
+                      new-sort-id $ bisect base-sort-id sort-id-after
+                      new-task $ -> schema/task (assoc :id op-id) (assoc :sort-id new-sort-id) (assoc :created-time op-time)
+                      next-tasks $ assoc tasks op-id new-task
+                    -> store (assoc :tasks next-tasks)
+                      assoc :pointer $ inc $ :pointer store
           :schema $ quote $ Fn schema/Store String String Number (-> schema/Store)
         'add-before $ %{} 'CodeEntry
           :code $ quote $ defn add-before (store task-id op-id op-time)
             let
                 tasks $ :tasks store
-                base-task $ .unwrap $ get tasks task-id
-                base-sort-id $ :sort-id base-task
-                all-sort-ids $ -> tasks (distinct-values) (.to-list)
-                  map $ fn (task)
-                    :sort-id $ assert-type task schema/Task
-                  sort &compare
-                sort-id-before $ .unwrap-or
-                  last $ filter all-sort-ids $ fn (x)
-                    < (&compare x base-sort-id) 0
-                  , min-id
-                new-sort-id $ bisect sort-id-before base-sort-id
-                new-task $ -> schema/task (assoc :id op-id) (assoc :sort-id new-sort-id) (assoc :created-time op-time)
-                next-tasks $ assoc tasks op-id new-task
-              assoc store :tasks next-tasks
+              match (get tasks task-id)
+                (:none) store
+                (:some base-task)
+                  let
+                      base-sort-id $ :sort-id base-task
+                      all-sort-ids $ -> tasks (distinct-values) (.to-list)
+                        map $ fn (task)
+                          :sort-id $ assert-type task schema/Task
+                        sort &compare
+                      sort-id-before $ .unwrap-or
+                        last $ filter all-sort-ids $ fn (x)
+                          < (&compare x base-sort-id) 0
+                        , min-id
+                      new-sort-id $ bisect sort-id-before base-sort-id
+                      new-task $ -> schema/task (assoc :id op-id) (assoc :sort-id new-sort-id) (assoc :created-time op-time)
+                      next-tasks $ assoc tasks op-id new-task
+                    assoc store :tasks next-tasks
           :schema $ quote $ Fn schema/Store String String Number (-> schema/Store)
         'delete-task $ %{} 'CodeEntry
           :code $ quote $ defn delete-task (store task-id idx)
@@ -896,74 +908,97 @@
           :code $ quote $ defn move-task (store from-id to-id)
             let
                 tasks $ :tasks store
-                from-task $ .unwrap $ get tasks from-id
-                to-task $ .unwrap $ get tasks to-id
-                from-sort-id $ :sort-id from-task
-                base-sort-id $ :sort-id to-task
-                before? $ > (&compare from-sort-id base-sort-id) 0
-                all-sort-ids $ -> tasks (distinct-values) (.to-list)
-                  map $ fn (task)
-                    :sort-id $ assert-type task schema/Task
-                smaller-sort-ids $ -> all-sort-ids
-                  filter $ fn (x)
-                    < (&compare x base-sort-id) 0
-                  sort &compare
-                greater-sort-ids $ -> all-sort-ids
-                  filter $ fn (x)
-                    > (&compare x base-sort-id) 0
-                  sort &compare
-                new-sort-id $ if before?
-                  bisect
-                    .unwrap-or (last smaller-sort-ids) min-id
-                    , base-sort-id
-                  bisect base-sort-id $ .unwrap-or (first greater-sort-ids) max-id
-                new-pointer $ .unwrap $ index-of
-                  -> all-sort-ids
-                    filter $ fn (x) (not= x from-sort-id)
-                    conj new-sort-id
-                    sort &compare
-                  , new-sort-id
-                next-task $ assoc from-task :sort-id new-sort-id
-                next-tasks $ assoc tasks from-id next-task
-              -> store (assoc :tasks next-tasks) (assoc :pointer new-pointer)
+              match (get tasks from-id)
+                (:none) store
+                (:some from-task)
+                  match (get tasks to-id)
+                    (:none) store
+                    (:some to-task)
+                      let
+                          from-sort-id $ :sort-id from-task
+                          base-sort-id $ :sort-id to-task
+                          before? $ > (&compare from-sort-id base-sort-id) 0
+                          all-sort-ids $ -> tasks (distinct-values) (.to-list)
+                            map $ fn (task)
+                              :sort-id $ assert-type task schema/Task
+                          smaller-sort-ids $ -> all-sort-ids
+                            filter $ fn (x)
+                              < (&compare x base-sort-id) 0
+                            sort &compare
+                          greater-sort-ids $ -> all-sort-ids
+                            filter $ fn (x)
+                              > (&compare x base-sort-id) 0
+                            sort &compare
+                          new-sort-id $ if before?
+                            bisect
+                              .unwrap-or (last smaller-sort-ids) min-id
+                              , base-sort-id
+                            bisect base-sort-id $ .unwrap-or (first greater-sort-ids) max-id
+                          new-pointer $ .unwrap-or
+                            index-of
+                              -> all-sort-ids
+                                filter $ fn (x) (not= x from-sort-id)
+                                conj new-sort-id
+                                sort &compare
+                              , new-sort-id
+                            :pointer store
+                          next-task $ assoc from-task :sort-id new-sort-id
+                          next-tasks $ assoc tasks from-id next-task
+                        -> store (assoc :tasks next-tasks) (assoc :pointer new-pointer)
           :schema $ quote $ Fn schema/Store String String (-> schema/Store)
         'move-task-down $ %{} 'CodeEntry
           :code $ quote $ defn move-task-down (store from-id)
             let
                 tasks $ :tasks store
-                from-task $ .unwrap $ get tasks from-id
                 sorted $ sorted-tasks tasks
                 current-index $ :pointer store
               if
                 = (inc current-index) (.len tasks)
-                , store $ let
-                    target $ .unwrap $ nth sorted (inc current-index)
-                    new-sort-id $ :sort-id target
-                    target-id $ :id target
-                    target-task $ .unwrap $ get tasks target-id
-                    next-tasks $ -> tasks
-                      assoc from-id $ assoc from-task :sort-id new-sort-id
-                      assoc target-id $ assoc target-task :sort-id $ :sort-id from-task
-                  -> store (assoc :tasks next-tasks)
-                    assoc :pointer $ inc current-index
+                , store $ match (get tasks from-id)
+                  (:none) store
+                  (:some from-task)
+                    match
+                      nth sorted $ inc current-index
+                      (:none) store
+                      (:some target)
+                        let
+                            new-sort-id $ :sort-id target
+                            target-id $ :id target
+                          match (get tasks target-id)
+                            (:none) store
+                            (:some target-task)
+                              let
+                                  next-tasks $ -> tasks
+                                    assoc from-id $ assoc from-task :sort-id new-sort-id
+                                    assoc target-id $ assoc target-task :sort-id $ :sort-id from-task
+                                -> store (assoc :tasks next-tasks)
+                                  assoc :pointer $ inc current-index
           :schema $ quote $ Fn schema/Store String (-> schema/Store)
         'move-task-up $ %{} 'CodeEntry
           :code $ quote $ defn move-task-up (store from-id)
             let
                 tasks $ :tasks store
-                from-task $ .unwrap $ get tasks from-id
                 sorted $ sorted-tasks tasks
                 current-index $ :pointer store
-              if (= 0 current-index) store $ let
-                  target $ .unwrap $ nth sorted (dec current-index)
-                  new-sort-id $ :sort-id target
-                  target-id $ :id target
-                  target-task $ .unwrap $ get tasks target-id
-                  next-tasks $ -> tasks
-                    assoc from-id $ assoc from-task :sort-id new-sort-id
-                    assoc target-id $ assoc target-task :sort-id $ :sort-id from-task
-                -> store (assoc :tasks next-tasks)
-                  assoc :pointer $ dec current-index
+              if (= 0 current-index) store $ match (get tasks from-id)
+                (:none) store
+                (:some from-task)
+                  match
+                    nth sorted $ dec current-index
+                    (:none) store
+                    (:some target)
+                      let
+                          new-sort-id $ :sort-id target
+                          target-id $ :id target
+                        match (get tasks target-id)
+                          (:none) store
+                          (:some target-task)
+                            let
+                                next-tasks $ -> tasks
+                                  assoc from-id $ assoc from-task :sort-id new-sort-id
+                                  assoc target-id $ assoc target-task :sort-id $ :sort-id from-task
+                              -> store (assoc :tasks next-tasks)
+                                assoc :pointer $ dec current-index
           :schema $ quote $ Fn schema/Store String (-> schema/Store)
         'relax-tasks $ %{} 'CodeEntry
           :code $ quote $ defn relax-tasks (store op-id op-time)
@@ -996,12 +1031,17 @@
           :code $ quote $ defn swap-tasks (store from-id to-id new-pointer)
             let
                 tasks $ :tasks store
-                from-task $ .unwrap $ get tasks from-id
-                to-task $ .unwrap $ get tasks to-id
-                next-tasks $ -> tasks
-                  assoc from-id $ assoc from-task :sort-id $ :sort-id to-task
-                  assoc to-id $ assoc to-task :sort-id $ :sort-id from-task
-              -> store (assoc :tasks next-tasks) (assoc :pointer new-pointer)
+              match (get tasks from-id)
+                (:none) store
+                (:some from-task)
+                  match (get tasks to-id)
+                    (:none) store
+                    (:some to-task)
+                      let
+                          next-tasks $ -> tasks
+                            assoc from-id $ assoc from-task :sort-id $ :sort-id to-task
+                            assoc to-id $ assoc to-task :sort-id $ :sort-id from-task
+                        -> store (assoc :tasks next-tasks) (assoc :pointer new-pointer)
           :schema $ quote $ Fn schema/Store String String Number (-> schema/Store)
         'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store op op-id op-time)
@@ -1013,15 +1053,20 @@
               (:task/edit task-id text)
                 let
                     tasks $ :tasks store
-                    task $ .unwrap $ get tasks task-id
-                  assoc store :tasks $ assoc tasks task-id $ assoc task :text text
+                  match (get tasks task-id)
+                    (:none) store
+                    (:some task)
+                      assoc store :tasks $ assoc tasks task-id $ assoc task :text text
               (:task/toggle task-id)
                 let
                     tasks $ :tasks store
-                    task $ .unwrap $ get tasks task-id
-                    next-task $ if (:done? task) (assoc task :done? false)
-                      schema/Task :id (:id task) :text (:text task) :done? true :sort-id (:sort-id task) :created-time (:created-time task) :done-time (Some op-time) :archived-time $ :archived-time task
-                  assoc store :tasks $ assoc tasks task-id next-task
+                  match (get tasks task-id)
+                    (:none) store
+                    (:some task)
+                      let
+                          next-task $ if (:done? task) (assoc task :done? false)
+                            schema/Task :id (:id task) :text (:text task) :done? true :sort-id (:sort-id task) :created-time (:created-time task) :done-time (Some op-time) :archived-time $ :archived-time task
+                        assoc store :tasks $ assoc tasks task-id next-task
               (:task/relax) (relax-tasks store op-id op-time)
               (:task/delete task-id idx) (delete-task store task-id idx)
               (:task/move from-id to-id) (move-task store from-id to-id)
@@ -1115,7 +1160,10 @@
                   if (js-nullish? raw-context) 0 $ let
                       ctx $ js-cast raw-context 'app.util.dom/CanvasContextHost
                     calcit.js/set! (.-font ctx) (str font-size "|px " font-family)
-                    .-width $ ctx .measure-text text
+                    text-metrics-width $ ctx .measure-text text
           :schema $ quote $ Fn String String Number (-> Number) (:features :js-ffi :state)
+        'text-metrics-width $ %{} 'CodeEntry
+          :code $ quote $ defn text-metrics-width (metrics) (.-width metrics)
+          :schema $ quote $ Fn TextMetricsHost (-> Number) (:features :js-ffi)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.util.dom $ :require (js-ffi.browser :as browser)

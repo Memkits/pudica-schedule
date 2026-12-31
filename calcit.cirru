@@ -371,8 +371,9 @@
           :code $ quote $ defn on-keydown (task-id text idx)
             fn (e dispatch!)
               fn-type $ Fn respo.schema/RespoEvent
-                Fn schema/Op $ -> Unit
+                Fn schema/Op (-> Unit) (:features :io :state)
                 -> Unit
+                :features :io :state
               let
                   key-info $ event-key-info e
                   shift? $ :shift? key-info
@@ -416,9 +417,9 @@
               , &unit
           :schema $ quote $ Fn String String Number
             -> $ Fn respo.schema/RespoEvent
-              Fn schema/Op $ -> Unit
+              Fn schema/Op (-> Unit) (:features :io :state)
               -> Unit
-              :features :js-ffi
+              :features :io :state
             :features :js-ffi
         'prevent-default! $ %{} 'CodeEntry
           :code $ quote $ defn prevent-default! (e)

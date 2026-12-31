@@ -53,7 +53,7 @@
           :code $ quote $ defcomp comp-transparent ()
             span $ {} (:class-name |transparent)
               :style $ {} (:width 1) (:height 1) (:background-color |red) (:display :inline-block)
-          :schema $ quote $ Fn (-> respo.schema/Component)
+          :schema $ quote $ Fn (-> respo.schema/Component) (:features :io :state)
         'open-reviewer! $ %{} 'CodeEntry
           :code $ quote $ defn open-reviewer! (store)
             let
@@ -312,7 +312,7 @@
                           :font-family ui/font-code
                         {}
                       Map Tag respo.schema/CssValue
-          :schema $ quote $ Fn schema/Task Number Bool String String (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn schema/Task Number Bool String String (-> respo.schema/Component) (:features :io :state)
         'css-done $ %{} 'CodeEntry
           :code $ quote $ defstyle css-done
             {} $ |$0 $ {} (:width 20) (:height 20)
@@ -489,7 +489,7 @@
                     str
                       + 2 $ * 49 pointer
                       , |px
-          :schema $ quote $ Fn (Map String app.schema/Task) Number String String (-> respo.schema/Component) (:features :state)
+          :schema $ quote $ Fn (Map String app.schema/Task) Number String String (-> respo.schema/Component) (:features :io :state)
         'css-cursor $ %{} 'CodeEntry
           :code $ quote $ defstyle css-cursor
             {} $ |$0 $ {} (:left -20) (:width 8) (:height 40)

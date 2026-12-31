@@ -444,7 +444,7 @@
           :code $ quote $ defn strip-ghost-identifiers! (element) (browser/element-remove-attribute! element |id) (browser/element-remove-attribute! element |data-comp)
             let
                 children $ .-children element
-                child-count $ .-child-element-count element
+                child-count $ .-length children
               &doseq
                 idx $ range child-count
                 match (browser/child-element-at children idx)

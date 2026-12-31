@@ -559,6 +559,7 @@
         'dispatch-control! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch-control! (control)
             reset! *reel $ reel/apply-control updater @*reel control
+            render-app!
             , &unit
           :schema $ quote $ Fn reel/Control (-> Unit) (:features :io :state)
         'main! $ %{} 'CodeEntry
@@ -626,6 +627,8 @@
                 do
                   reset! *reel $ reel/record-op updater @*reel (schema/Op :hydrate-storage store) (generate-id!) (host/now-ms)
                   reset! *storage-failed? false
+                  render-app!
+                  adjust-focus!
                   , &unit
               (:err message)
                 do (reset! *storage-failed? true)
@@ -818,34 +821,58 @@
                               (:none) (Result :err "|Missing :tasks")
                             archives $ match
                               get entries $ EdnValue :tag |archives
-                              (:some v) (decode-task-map-edn-res v)
-                              (:none) (Result :err "|Missing :archives")
+                              (:none)
+                                Result :ok $ {}
+                              (:some v)
+                                match v
+                                  (:nil)
+                                    Result :ok $ {}
+                                  _ $ decode-task-map-edn-res v
                             pointer $ match
                               get entries $ EdnValue :tag |pointer
+                              (:none) (Result :ok 0)
                               (:some v)
                                 match v
+                                  (:nil) (Result :ok 0)
                                   (:number n) (Result :ok n)
                                   _ $ Result :err "|Expected number :pointer"
-                              (:none) (Result :err "|Missing :pointer")
                             dragging-id $ match
                               get entries $ EdnValue :tag |dragging-id
+                              (:none) (Result :ok |)
                               (:some v)
                                 match v
+                                  (:nil) (Result :ok |)
                                   (:string s) (Result :ok s)
                                   _ $ Result :err "|Expected string :dragging-id"
-                              (:none) (Result :err "|Missing :dragging-id")
                             dropping-id $ match
                               get entries $ EdnValue :tag |dropping-id
+                              (:none) (Result :ok |)
                               (:some v)
                                 match v
+                                  (:nil) (Result :ok |)
                                   (:string s) (Result :ok s)
                                   _ $ Result :err "|Expected string :dropping-id"
-                              (:none) (Result :err "|Missing :dropping-id")
                           Result :ok $ schema/Store :tasks tasks :pointer pointer :dragging-id dragging-id :dropping-id dropping-id :states ({}) :archives archives
                       _ $ Result :err "|Expected EDN map for Store"
                   (:err msg) (Result :err msg)
           :schema $ quote $ Fn String
             -> $ Result schema/Store String
+          :tests $ [] $ %{} 'TestEntry (:name |legacy-nil-fields)
+            :code $ quote $ let
+                legacy "|{}\n  :tasks $ {}\n    |t1 $ {}\n      :id |t1\n      :text |hello\n      :done? false\n      :sort-id |a\n      :created-time 100\n      :done-time nil\n      :archived-time nil\n  :dragging-id nil\n  :dropping-id nil\n"
+              match (app.storage/try-parse-store legacy)
+                (:ok store)
+                  and
+                    =
+                      count $ :tasks store
+                      , 1
+                    = (:pointer store) 0
+                    = (:dragging-id store) |
+                    = (:dropping-id store) |
+                    =
+                      count $ :archives store
+                      , 0
+                (:err _msg) false
       :ns $ %{} 'NsEntry $ :code
         quote $ ns app.storage $ :require (app.schema :as schema)
     'app.updater $ %{} 'FileEntry
